@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { BookOpen, Compass, Home, Library, Trophy } from "lucide-react";
+import { BookOpen, Compass, GraduationCap, Home, Library, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navigation() {
@@ -8,6 +8,7 @@ export function Navigation() {
   const navItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/lessons", label: "Lessons", icon: Compass },
+    { href: "/grammar", label: "Grammar", icon: GraduationCap },
     { href: "/vocab", label: "Vocabulary", icon: Library },
     { href: "/progress", label: "Progress", icon: Trophy },
   ];
