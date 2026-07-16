@@ -3,20 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Equatorial Guinea Spanish Learner API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: lessons
+    description: Lesson operations
+  - name: vocab
+    description: Vocabulary operations
+  - name: quiz
+    description: Quiz operations
+  - name: progress
+    description: Progress operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +32,417 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /lessons:
+    get:
+      operationId: getLessons
+      tags: [lessons]
+      summary: List all lessons
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+
+  /lessons/featured:
+    get:
+      operationId: getFeaturedLessons
+      tags: [lessons]
+      summary: Get featured/highlighted lessons
+      responses:
+        "200":
+          description: Featured lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson with all vocab items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vocab:
+    get:
+      operationId: getVocab
+      tags: [vocab]
+      summary: List or search vocabulary
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: lessonId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of vocab items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VocabItem"
+
+  /vocab/phrase-of-the-day:
+    get:
+      operationId: getPhraseOfTheDay
+      tags: [vocab]
+      summary: Get the phrase of the day
+      responses:
+        "200":
+          description: Daily phrase
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VocabItem"
+
+  /vocab/{id}:
+    get:
+      operationId: getVocabItem
+      tags: [vocab]
+      summary: Get a single vocabulary item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Vocab item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VocabItem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quiz/{lessonId}:
+    get:
+      operationId: getQuiz
+      tags: [quiz]
+      summary: Get quiz questions for a lesson
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quiz questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizQuestion"
+
+  /quiz/submit:
+    post:
+      operationId: submitQuiz
+      tags: [quiz]
+      summary: Submit quiz answers and get score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSubmission"
+      responses:
+        "200":
+          description: Quiz result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get user progress
+      responses:
+        "200":
+          description: Progress records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Progress"
+
+  /progress/update:
+    post:
+      operationId: updateProgress
+      tags: [progress]
+      summary: Record lesson completion or vocab review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressInput"
+      responses:
+        "200":
+          description: Updated progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Progress"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [progress]
+      summary: Get overall learning statistics
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Lesson:
+      type: object
+      required: [id, title, category, description, vocabCount, difficulty, isFeatured]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        vocabCount:
+          type: integer
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        isFeatured:
+          type: boolean
+        imageEmoji:
+          type: ["string", "null"]
+
+    LessonDetail:
+      type: object
+      required: [id, title, category, description, difficulty, isFeatured, vocabItems, culturalNote]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        isFeatured:
+          type: boolean
+        imageEmoji:
+          type: ["string", "null"]
+        culturalNote:
+          type: string
+        vocabItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabItem"
+
+    VocabItem:
+      type: object
+      required: [id, lessonId, spanish, english, pronunciation, exampleSentence, exampleTranslation]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        spanish:
+          type: string
+        english:
+          type: string
+        pronunciation:
+          type: string
+        eqContext:
+          type: ["string", "null"]
+        exampleSentence:
+          type: string
+        exampleTranslation:
+          type: string
+        tags:
+          type: ["string", "null"]
+
+    QuizQuestion:
+      type: object
+      required: [id, vocabId, questionType, question, options, correctAnswer]
+      properties:
+        id:
+          type: integer
+        vocabId:
+          type: integer
+        questionType:
+          type: string
+          enum: [translate_to_english, translate_to_spanish, fill_in_blank, multiple_choice]
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: string
+
+    QuizSubmission:
+      type: object
+      required: [lessonId, answers]
+      properties:
+        lessonId:
+          type: integer
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizAnswer"
+
+    QuizAnswer:
+      type: object
+      required: [questionId, answer]
+      properties:
+        questionId:
+          type: integer
+        answer:
+          type: string
+
+    QuizResult:
+      type: object
+      required: [lessonId, score, total, percentage, feedback]
+      properties:
+        lessonId:
+          type: integer
+        score:
+          type: integer
+        total:
+          type: integer
+        percentage:
+          type: number
+        feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionFeedback"
+
+    QuestionFeedback:
+      type: object
+      required: [questionId, correct, correctAnswer, yourAnswer]
+      properties:
+        questionId:
+          type: integer
+        correct:
+          type: boolean
+        correctAnswer:
+          type: string
+        yourAnswer:
+          type: string
+
+    Progress:
+      type: object
+      required: [id, lessonId, completedAt, score, vocabReviewed]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        completedAt:
+          type: string
+        score:
+          type: ["number", "null"]
+        vocabReviewed:
+          type: integer
+
+    ProgressInput:
+      type: object
+      required: [lessonId, vocabReviewed]
+      properties:
+        lessonId:
+          type: integer
+        vocabReviewed:
+          type: integer
+        score:
+          type: ["number", "null"]
+
+    Stats:
+      type: object
+      required: [totalLessons, totalVocab, lessonsCompleted, vocabLearned, categories, streakDays]
+      properties:
+        totalLessons:
+          type: integer
+        totalVocab:
+          type: integer
+        lessonsCompleted:
+          type: integer
+        vocabLearned:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: string
+        streakDays:
+          type: integer

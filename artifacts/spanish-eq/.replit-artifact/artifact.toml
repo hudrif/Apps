@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Equatorial Guinea Spanish Learner"
+version = "1.0.0"
+id = "artifacts/spanish-eq"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19140
+
+[services.development]
+run = "pnpm --filter @workspace/spanish-eq run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spanish-eq", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/spanish-eq/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19140"
+BASE_PATH = "/"
