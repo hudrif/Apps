@@ -353,7 +353,10 @@ export default function VocabStudy() {
 
               {/* Back */}
               <Card className="absolute inset-0 backface-hidden rotate-y-180 bg-primary text-primary-foreground border-none shadow-xl flex flex-col p-6 md:p-10 overflow-y-auto">
-                <div className="text-sm font-bold text-primary-foreground/60 uppercase tracking-widest mb-4">English</div>
+                <div className="flex items-baseline justify-between mb-4">
+                  <div className="text-sm font-bold text-primary-foreground/60 uppercase tracking-widest">English</div>
+                  <div className="font-serif font-bold text-primary-foreground/50 text-lg">{currentItem.spanish}</div>
+                </div>
                 <h2 className="text-3xl md:text-5xl font-serif font-bold mb-6">{currentItem.english}</h2>
 
                 <div className="space-y-4 flex-1">

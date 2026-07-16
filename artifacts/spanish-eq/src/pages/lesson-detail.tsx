@@ -145,7 +145,10 @@ export default function LessonDetail({ params }: { params: { id: string } }) {
 
               {/* Back (English & Details) */}
               <Card className="absolute inset-0 backface-hidden rotate-y-180 bg-primary text-primary-foreground border-none shadow-xl flex flex-col p-6 md:p-10 overflow-y-auto">
-                <div className="text-sm font-bold text-primary-foreground/60 uppercase tracking-widest mb-6">Translation</div>
+                <div className="flex items-baseline justify-between mb-4">
+                  <div className="text-sm font-bold text-primary-foreground/60 uppercase tracking-widest">Translation</div>
+                  <div className="font-serif font-bold text-primary-foreground/50 text-lg">{currentItem.spanish}</div>
+                </div>
                 
                 <h2 className="text-3xl md:text-5xl font-serif font-bold mb-8">
                   {currentItem.english}
