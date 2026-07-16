@@ -115,16 +115,14 @@ export default function LessonDetail({ params }: { params: { id: string } }) {
 
         {/* Flashcard Area */}
         {currentItem ? (
-          <div className="flex-1 flex flex-col items-center justify-center perspective-[1000px] mb-10 w-full max-w-2xl mx-auto">
-            <div 
-              className={cn(
-                "relative w-full aspect-[4/3] md:aspect-[3/2] cursor-pointer transition-all duration-500 preserve-3d",
-                isFlipped ? "rotate-y-180" : ""
-              )}
-              onClick={() => setIsFlipped(!isFlipped)}
-            >
+          <div className="flex-1 flex flex-col items-center justify-center mb-10 w-full max-w-2xl mx-auto">
+            <div className="flip-card-scene w-full aspect-[4/3] md:aspect-[3/2]">
+              <div
+                className={cn("flip-card-inner cursor-pointer", isFlipped ? "is-flipped" : "")}
+                onClick={() => setIsFlipped(!isFlipped)}
+              >
               {/* Front (Spanish) */}
-              <Card className="absolute inset-0 backface-hidden bg-card border-2 shadow-lg flex flex-col items-center justify-center p-8 text-center hover:border-primary/50 transition-colors">
+              <Card className="flip-card-front bg-card border-2 shadow-lg flex flex-col items-center justify-center p-8 text-center hover:border-primary/50 transition-colors">
                 <div className="absolute top-6 left-6 text-sm font-bold text-muted-foreground uppercase tracking-widest">Spanish</div>
                 <div className="absolute top-6 right-6 text-muted-foreground opacity-50">
                   <ArrowRight className="w-5 h-5" />
@@ -144,7 +142,7 @@ export default function LessonDetail({ params }: { params: { id: string } }) {
               </Card>
 
               {/* Back (English & Details) */}
-              <Card className="absolute inset-0 backface-hidden rotate-y-180 bg-primary text-primary-foreground border-none shadow-xl flex flex-col p-6 md:p-10 overflow-y-auto">
+              <Card className="flip-card-back bg-primary text-primary-foreground border-none shadow-xl flex flex-col p-6 md:p-10 overflow-y-auto">
                 <div className="flex items-baseline justify-between mb-4">
                   <div className="text-sm font-bold text-primary-foreground/60 uppercase tracking-widest">Translation</div>
                   <div className="font-serif font-bold text-primary-foreground/50 text-lg">{currentItem.spanish}</div>
@@ -172,7 +170,8 @@ export default function LessonDetail({ params }: { params: { id: string } }) {
                 </div>
               </Card>
             </div>
-            
+            </div>{/* end flip-card-scene */}
+
             {/* Controls */}
             <div className="flex items-center justify-between w-full mt-8 gap-4">
               <Button 

@@ -318,15 +318,13 @@ export default function VocabStudy() {
         {/* Flashcard */}
         {currentItem && (
           <div className="flex-1 flex flex-col items-center justify-center mb-6">
-            <div
-              className={cn(
-                "relative w-full max-w-2xl aspect-[4/3] md:aspect-[3/2] cursor-pointer transition-all duration-500 preserve-3d perspective-[1000px]",
-                isFlipped ? "rotate-y-180" : ""
-              )}
-              onClick={() => setIsFlipped(!isFlipped)}
-            >
+            <div className="flip-card-scene w-full max-w-2xl aspect-[4/3] md:aspect-[3/2]">
+              <div
+                className={cn("flip-card-inner cursor-pointer", isFlipped ? "is-flipped" : "")}
+                onClick={() => setIsFlipped(!isFlipped)}
+              >
               {/* Front */}
-              <Card className="absolute inset-0 backface-hidden bg-card border-2 shadow-lg flex flex-col items-center justify-center p-8 text-center hover:border-primary/50 transition-colors">
+              <Card className="flip-card-front bg-card border-2 shadow-lg flex flex-col items-center justify-center p-8 text-center hover:border-primary/50 transition-colors">
                 <div className="absolute top-6 left-6 flex items-center gap-2 text-sm font-bold text-muted-foreground uppercase tracking-widest">
                   {isItemFang ? (
                     <span className="px-2 py-0.5 rounded-full bg-accent/20 text-accent text-xs">Fang</span>
@@ -352,7 +350,7 @@ export default function VocabStudy() {
               </Card>
 
               {/* Back */}
-              <Card className="absolute inset-0 backface-hidden rotate-y-180 bg-primary text-primary-foreground border-none shadow-xl flex flex-col p-6 md:p-10 overflow-y-auto">
+              <Card className="flip-card-back bg-primary text-primary-foreground border-none shadow-xl flex flex-col p-6 md:p-10 overflow-y-auto">
                 <div className="flex items-baseline justify-between mb-4">
                   <div className="text-sm font-bold text-primary-foreground/60 uppercase tracking-widest">English</div>
                   <div className="font-serif font-bold text-primary-foreground/50 text-lg">{currentItem.spanish}</div>
@@ -377,7 +375,8 @@ export default function VocabStudy() {
                   )}
                 </div>
               </Card>
-            </div>
+              </div>{/* end flip-card-inner */}
+            </div>{/* end flip-card-scene */}
 
             {/* Action buttons — only show after flip */}
             <div className={cn(
